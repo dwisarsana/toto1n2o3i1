@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnExport = document.getElementById('btnExport');
     const btnImport = document.getElementById('btnImport');
     const fileInput = document.getElementById('fileInput');
+    const btnCloseSidebar = document.getElementById('btnCloseSidebar');
     const statusBadge = document.getElementById('statusBadge');
     const stepCounter = document.getElementById('stepCounter');
     const stepsContainer = document.getElementById('stepsContainer');
@@ -444,6 +445,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    if (btnCloseSidebar) {
+        btnCloseSidebar.addEventListener('click', () => {
+            window.close();
+        });
+    }
+
     btnClear.addEventListener('click', () => {
         // Safari popups sometimes block confirm(). Removing for better reliability.
         chrome.runtime.sendMessage({ type: 'CLEAR_TASKS' });
@@ -623,12 +630,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!s.type || !VALID_TYPES.includes(s.type)) {
                         errors.push(`Step ${i + 1}: invalid type "${s.type || '(missing)'}"`);
                     }
-                    if (!s.selector || typeof s.selector !== 'string' || s.selector.trim() === '') {
-                        errors.push(`Step ${i + 1}: missing or empty selector`);
+
+                    // Context-aware validation
+                    const needsSelector = ['click', 'input', 'change', 'hover', 'keypress'].includes(s.type);
+                    if (needsSelector && (!s.selector || typeof s.selector !== 'string' || s.selector.trim() === '')) {
+                        errors.push(`Step ${i + 1}: missing or empty selector for type "${s.type}"`);
                     }
-                    if (!s.url || typeof s.url !== 'string') {
-                        errors.push(`Step ${i + 1}: missing URL`);
+
+                    const needsUrl = ['goto'].includes(s.type);
+                    if (needsUrl && (!s.url || typeof s.url !== 'string')) {
+                        errors.push(`Step ${i + 1}: missing URL for type "${s.type}"`);
                     }
+
                     // Bug 5.4: Sanitize tag to prevent XSS when rendered
                     return { ...s, tag: (s.tag || '').replace(/[<>"'&]/g, '') };
                 });
