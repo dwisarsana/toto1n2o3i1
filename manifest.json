@@ -10,7 +10,8 @@
         "tabs",
         "downloads",
         "webRequest",
-        "sidePanel"
+        "sidePanel",
+        "contextMenus"
     ],
     "host_permissions": [
         "<all_urls>"

@@ -542,3 +542,20 @@ if (chrome.sidePanel) {
   chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true })
     .catch((error) => console.error(error));
 }
+
+// ─── Context Menu (Open Sidebar) ─────────────────────────────────────────────
+chrome.runtime.onInstalled.addListener(() => {
+  chrome.contextMenus.create({
+    id: 'openSidePanel',
+    title: 'Open GhostOperator Sidebar',
+    contexts: ['all']
+  });
+});
+
+chrome.contextMenus.onClicked.addListener((info, tab) => {
+  if (info.menuItemId === 'openSidePanel') {
+    // Open the side panel in the current window
+    chrome.sidePanel.open({ windowId: tab.windowId })
+      .catch((error) => console.error(error));
+  }
+});

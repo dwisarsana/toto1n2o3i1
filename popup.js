@@ -154,9 +154,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         : 'change';
 
             // Truncate selector for display
-            const shortSelector = step.selector.length > 40
-                ? step.selector.substring(0, 37) + '...'
-                : step.selector;
+            const safeSelector = step.selector || '';
+            const shortSelector = safeSelector.length > 40
+                ? safeSelector.substring(0, 37) + '...'
+                : safeSelector;
 
             let valueHtml = '';
             if (step.value !== undefined && step.value !== null) {
