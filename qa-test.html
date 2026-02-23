@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>GhostOperator Advanced QA Test</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+        }
+
+        .test-section {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>GhostOperator QA Test Page</h1>
+
+    <div class="test-section" id="var-test">
+        <h2>1. Variable Injection</h2>
+        <label>Email: <input type="email" id="email-input" placeholder="user_{{random}}@mail.com"></label>
+        <br><br>
+        <label>Notes: <input type="text" id="notes-input" placeholder="Testing at {{timestamp}}"></label>
+    </div>
+
+    <div class="test-section" id="network-test">
+        <h2>2. Network Idle Test</h2>
+        <p>Clicking this button triggers a 2-second simulated API call.</p>
+        <button id="trigger-api-btn">Trigger Slow API</button>
+        <p id="api-status">Status: Waiting...</p>
+        <button id="after-api-btn">Click After API Finishes</button>
+    </div>
+
+    <div class="test-section" id="optional-test">
+        <h2>3. Optional Step Test</h2>
+        <p>The element `#fake-modal` does not exist on this page. If marked optional, playback should continue and click
+            the button below.</p>
+        <button id="optional-success-btn">Optional Passed</button>
+    </div>
+
+    <div class="test-section">
+        <h3>4. Auto-Screenshot on Error</h3>
+        <p>Delete this element after recording to force an error on playback, then check your Downloads folder for the
+            screenshot.</p>
+        <button id="error-target" onclick="this.remove(); alert('Element deleted! Now play back the script.')">Target
+            Element (Click to Delete)</button>
+    </div>
+
+    <div class="test-section">
+        <h3>5. Phase 2 QA: Rich Text Editor (contenteditable)</h3>
+        <p>Type into the editable box below. The recorder should capture your input even though it's not a standard
+            textarea.</p>
+        <div id="rich-text-editor" class="qa-contenteditable" contenteditable="true"
+            style="min-height: 60px; border: 1px solid #ccc; padding: 10px; border-radius: 4px; background: #fafafa;">
+            Type here...
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>6. Phase 2 QA: Enter Key Submission</h3>
+        <p>Type "GhostOperator" and press <strong>Enter</strong> on your keyboard (do not click the button). It should
+            record the Enter key and trigger the alert.</p>
+        <input type="text" id="enter-input" placeholder="Press Enter to submit">
+        <button id="enter-btn" style="display:none;" onclick="alert('Submitted via Enter!')">Hidden Submit</button>
+    </div>
+
+    <div class="test-section" id="screenshot-test">
+        <h2>7. Screenshot Test</h2>
+        <p>If a non-optional step targets `#missing-element`, the extension should fail and download a screenshot of
+            this page.</p>
+    </div>
+
+    <script>
+        document.getElementById('trigger-api-btn').addEventListener('click', () => {
+            document.getElementById('api-status').innerText = 'Status: Fetching...';
+            // Simulate network request using a public API that might take a moment, or just setTimeout.
+            // For chrome.webRequest to catch it, we need a real fetch.
+            fetch('https://httpbin.org/delay/2')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('api-status').innerText = 'Status: Done!';
+                });
+        });
+
+        document.getElementById('after-api-btn').addEventListener('click', () => {
+            alert('Clicked after API!');
+        });
+
+        document.getElementById('optional-success-btn').addEventListener('click', () => {
+            alert('Optional step skipped successfully!');
+        });
+
+        document.getElementById('enter-input').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('enter-btn').click();
+            }
+        });
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostOperator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5" opacity="0.3" />
+          <circle cx="12" cy="12" r="6" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="12" cy="12" r="2" fill="currentColor" />
+          <path d="M12 2V6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M12 18V22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M2 12H6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M18 12H22" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        <h1 class="logo-text">GhostOperator</h1>
+      </div>
+      <div class="status-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span class="status-text">Idle</span>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <div class="controls">
+      <button class="btn btn-record" id="btnRecord">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+          <circle cx="12" cy="12" r="8" fill="currentColor" />
+        </svg>
+        <span>Record</span>
+      </button>
+      <button class="btn btn-play" id="btnPlay" disabled>
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+          <polygon points="6,4 20,12 6,20" fill="currentColor" />
+        </svg>
+        <span>Play</span>
+      </button>
+      <button class="btn btn-clear" id="btnClear" title="Clear all steps">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6h18M8 6V4h8v2M5 6v14a2 2 0 002 2h10a2 2 0 002-2V6" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Step Counter & Add Step -->
+    <div class="step-header">
+      <div class="step-counter" id="stepCounter">
+        <span class="step-count">0</span> steps recorded
+      </div>
+      <button class="btn btn-add-step" id="btnAddStep" title="Add manual step">
+        <svg class="btn-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        Add Step
+      </button>
+    </div>
+
+    <!-- Steps List -->
+    <div class="steps-container" id="stepsContainer">
+      <div class="empty-state" id="emptyState">
+        <svg class="empty-icon" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"
+            opacity="0.3" />
+          <path d="M18 20L24 26L30 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" opacity="0.4" />
+        </svg>
+        <p>No steps recorded yet.</p>
+        <p class="empty-hint">Click <strong>Record</strong> to start capturing actions.</p>
+      </div>
+      <ul class="steps-list" id="stepsList"></ul>
+    </div>
+
+    <!-- Import / Export -->
+    <div class="io-controls">
+      <button class="btn btn-io" id="btnExport" disabled>
+        <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3v12M12 15l-4-4M12 15l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        Export JSON
+      </button>
+      <button class="btn btn-io" id="btnImport">
+        <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none">
+          <path d="M12 15V3M12 3l-4 4M12 3l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+          <path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round" />
+        </svg>
+        Import JSON
+      </button>
+      <input type="file" id="fileInput" accept=".json" hidden>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>v1.0.0</span>
+    </footer>
+
+  </div>
+
+  <!-- Add Step Modal (Hidden by default) -->
+  <div class="modal-overlay hidden" id="addStepModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Add Manual Step</h3>
+        <button class="btn-close" id="btnCloseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="stepType">Action Type</label>
+          <select id="stepType" class="form-input">
+            <option value="click">Click Element</option>
+            <option value="input">Type Text / Input</option>
+            <option value="keypress">Keypress (e.g. Enter)</option>
+            <option value="goto">Navigate to URL</option>
+            <option value="delay">Wait / Delay</option>
+            <option value="hover">Hover (Pro)</option>
+            <option value="javascript">Custom JS (Pro)</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="groupSelector">
+          <label for="stepSelector">CSS Selector</label>
+          <div class="selector-input-wrapper">
+            <input type="text" id="stepSelector" class="form-input" placeholder="#submit-btn, .email-input">
+            <button class="btn-inspect" id="btnInspect" title="Pick element from page">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M15 15l5 5M10 18a8 8 0 100-16 8 8 0 000 16zM10 4V8M10 12V16M6 10H14" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-group hidden" id="groupValue">
+          <label for="stepValue">Value (Text/Key)</label>
+          <input type="text" id="stepValue" class="form-input" placeholder="Type text or 'Enter'">
+        </div>
+
+        <div class="form-group hidden" id="groupUrl">
+          <label for="stepUrl">Website URL</label>
+          <input type="url" id="stepUrl" class="form-input" placeholder="https://google.com">
+        </div>
+
+        <div class="form-group hidden" id="groupDelay">
+          <label for="stepDelayTime">Delay Amount (ms)</label>
+          <input type="number" id="stepDelayTime" class="form-input" placeholder="2000" min="0" step="100">
+        </div>
+
+        <div class="form-group hidden" id="groupJs">
+          <label for="stepJs">Custom JavaScript</label>
+          <textarea id="stepJs" class="form-input" placeholder="console.log('Hello');" rows="4"></textarea>
+        </div>
+
+        <p class="form-hint" id="stepHint">Wait for an element and simulate a click.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btnCancelModal">Cancel</button>
+        <button class="btn btn-primary" id="btnSaveStep">Insert Step</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>
